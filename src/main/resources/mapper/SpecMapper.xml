@@ -2,6 +2,50 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.baixiagu.takeout.product.mapper.SpecMapper">
 
+
+
     <!-- TODO 对应表：spec_group / spec_option 表 -->
 
+    <select id="selectRowsByProductIds" resultType="com.baixiagu.takeout.merchant.dto.AdminSpecRow">
+
+        select  g.id                  AS groupId,
+                g.product_id          AS productId,
+                g.name                AS groupName,
+                g.type                AS type,
+                g.`required`          AS required,
+                g.sort                AS groupSort,
+                o.id                  AS optionId,
+                o.name                AS optionName,
+                o.price_delta         AS priceDelta,
+                o.sort                AS optionSort
+        from spec_group g
+        left join spec_option o on o.group_id = g.id
+        where g.product_id in
+        <foreach collection="productIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by g.product_id, g.sort, g.id, o.sort, o.id
+    </select>
+
+    <insert id="insertGroup" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO spec_group (product_id, name, `type`, `required`, sort)
+        VALUES (#{productId}, #{name}, #{type}, #{required}, #{sort})
+    </insert>
+
+    <insert id="insertOption" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO spec_option (group_id, name, price_delta, sort)
+        VALUES (#{groupId}, #{name}, #{priceDelta}, #{sort})
+    </insert>
+
+    <delete id="deleteOptionsByProductId">
+        delete o
+        from spec_option o
+        join spec_group g on o.group_id = g.id
+        where g.product_id = #{productId}
+    </delete>
+
+    <delete id="deleteGroupsByProductId">
+        delete from spec_group
+        where product_id = #{productId}
+    </delete>
 </mapper>

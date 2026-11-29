@@ -8,5 +8,10 @@ import lombok.Data;
 @Data
 public class SpecOption {
 
-    // TODO 按表结构补字段
+    private Long id;
+    private Long groupId;
+    private String name;
+    /** 加价（分） */
+    private Integer priceDelta;
+    private Integer sort;
 }

@@ -2,6 +2,96 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.baixiagu.takeout.product.mapper.ProductMapper">
 
-    <!-- TODO 对应表：product 表 -->
+    <select id="selectAdminPage" resultType="com.baixiagu.takeout.merchant.vo.AdminProductVO">
+        select  p.id             AS productId,
+                p.category_id    AS categoryId,
+                c.name           AS categoryName,
+                p.name           AS name,
+                p.image_url      AS imageUrl,
+                p.description    AS description,
+                p.price          AS price,
+                p.price_from     AS priceFrom,
+                p.month_sales    AS monthSales,
+                p.status         AS status,
+                p.sold_out       AS soldOut,
+                p.sort           AS sort
+        from product p
+        join shop_category c on c.id = p.category_id
+        where p.shop_id = #{shopId}
+        and p.deleted = 0
+        <if test="keyword != null">
+            and p.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="categoryId != null">
+            and p.category_id = #{categoryId}
+        </if>
+        <if test="status != null">
+            and p.status = #{status}
+        </if>
+        order by p.sort, p.id
+    </select>
+
+    <select id="selectMaxSort" resultType="java.lang.Integer">
+        select coalesce(max(sort), 0)
+        from product
+        where shop_id = #{shopId}
+        and deleted = 0
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into product(shop_id, category_id, name, image_url, description,
+        price, price_from, month_sales, status, sold_out, sort)
+        values
+        (#{shopId}, #{categoryId}, #{name}, #{imageUrl}, #{description},
+        #{price}, #{priceFrom}, #{monthSales}, #{status}, #{soldOut}, #{sort})
+    </insert>
+
+    <select id="selectById" resultType="com.baixiagu.takeout.product.entity.Product">
+        select *
+        from product
+        where id = #{productId}
+        and deleted = 0
+    </select>
+
+    <update id="update">
+        update product
+        set category_id = #{categoryId},
+            name        = #{name},
+            image_url   = #{imageUrl},
+            description = #{description},
+            price       = #{price},
+            price_from  = #{priceFrom}
+        where id = #{id}
+        and shop_id = #{shopId}
+        and deleted = 0
+    </update>
+
+    <update id="updateStatus">
+        update product
+        set status = #{status}
+        where id = #{productId}
+        and deleted = 0
+    </update>
+
+    <update id="updateSoldOut">
+        update product
+        set sold_out = #{soldOut}
+        where id = #{productId}
+        and deleted = 0
+    </update>
+
+    <select id="countOrderItems" resultType="java.lang.Integer">
+        select count(*)
+        from order_item
+        where product_id = #{productId}
+    </select>
+
+    <delete id="deleteById">
+        delete from product
+        where id = #{productId}
+        and shop_id = #{shopId}
+    </delete>
+
+
 
 </mapper>

@@ -8,5 +8,13 @@ import lombok.Data;
 @Data
 public class SpecGroup {
 
-    // TODO 按表结构补字段
+
+    private Long id;
+    private Long productId;
+    private String name;
+    /** SINGLE / MULTI */
+    private String type;
+    /** 1 = 必选 */
+    private Integer required;
+    private Integer sort;
 }
