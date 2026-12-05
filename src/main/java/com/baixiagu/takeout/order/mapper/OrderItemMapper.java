@@ -1,6 +1,10 @@
 package com.baixiagu.takeout.order.mapper;
 
+import com.baixiagu.takeout.order.vo.OrderItemVO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * order_item 表
@@ -8,5 +12,11 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface OrderItemMapper {
 
-    // TODO 方法名与 resources/mapper/OrderItemMapper.xml 的 id 一一对应
-}
+    /**
+     * 根据订单ID查询订单商品
+     * @param orderId 订单ID
+     * @return 订单商品列表
+     */
+    List<OrderItemVO> selectByOrderId(@Param("orderId") Long orderId);
+
+   }

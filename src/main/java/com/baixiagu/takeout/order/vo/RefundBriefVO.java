@@ -1,12 +1,25 @@
 package com.baixiagu.takeout.order.vo;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
 
 /**
  * 订单详情里的退款摘要
  */
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class RefundBriefVO {
 
-    // TODO 按表结构补字段
+    private String refundId;
+    private int amount;
+    private String status;
+    private String reason;
+    private LocalDateTime createdAt;
+    private LocalDateTime handledAt;
 }

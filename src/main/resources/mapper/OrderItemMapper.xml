@@ -4,4 +4,16 @@
 
     <!-- TODO 对应表：order_item 表 -->
 
+    <select id="selectByOrderId" resultType="com.baixiagu.takeout.order.vo.OrderItemVO">
+        select  product_id  AS productId,
+                name        AS name,
+                image_url   AS imageUrl,
+                spec_text   AS specText,
+                unit_price  AS unitPrice,
+                quantity    AS quantity,
+                subtotal    AS subtotal
+        from order_item
+        where order_id = #{orderId}
+        order by id
+    </select>
 </mapper>

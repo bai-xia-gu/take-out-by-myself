@@ -2,6 +2,68 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.baixiagu.takeout.order.mapper.OrderMapper">
 
-    <!-- TODO 对应表：orders 表 -->
+
+    <select id="selectAdminPage" resultType="com.baixiagu.takeout.merchant.vo.AdminOrderVO">
+        select  o.order_no        AS orderId,
+                o.status          AS status,
+                o.payable_amount  AS payableAmount,
+                o.receiver_name   AS receiverName,
+                o.receiver_phone  AS receiverPhone,
+                o.created_at      AS createdAt,
+                (select group_concat(concat(oi.name, '×', oi.quantity) ORDER BY oi.id SEPARATOR '、')
+                from order_item oi
+                where oi.order_id = o.id) as itemsBrief,
+                (select r.status
+                from refund r
+        WHERE r.order_id = o.id
+        ORDER BY r.id DESC
+        LIMIT 1) AS refundStatus
+        FROM orders o
+        WHERE o.shop_id = #{shopId}
+        <choose>
+            <when test="tab == 'ALL'">
+            </when>
+            <when test="tab == 'AFTER_SALE'">
+                <!-- 售后不是订单状态，而是「存在退款单」 -->
+                AND EXISTS (SELECT 1 FROM refund r WHERE r.order_id = o.id)
+            </when>
+            <otherwise>
+                AND o.status = #{tab}
+            </otherwise>
+        </choose>
+        <if test="keyword != null">
+            AND (o.order_no = #{keyword}
+            OR o.receiver_phone LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY o.id DESC
+    </select>
+
+    <select id="selectByOrderNo" resultType="com.baixiagu.takeout.order.entity.Order">
+        select *
+        from orders
+        where order_no = #{orderNo}
+    </select>
+
+    <update id="updateStatus">
+        update orders
+        set status = #{to}
+        <if test="to == 'COMPLETED'">
+            ,completed_at = now()
+        </if>
+        where id = #{orderId}
+        and shop_id = #{shopId}
+        and status = #{from}
+    </update>
+
+    <update id="cancelByReject">
+        update orders
+        set status          = 'CANCELLED',
+            cancel_reason   = #{reason},
+            cancelled_at    = NOW(),
+            refunded_amount = payable_amount
+        where id = #{orderId}
+        and shop_id = #{shopId}
+        and status = 'PENDING_ACCEPT'
+    </update>
 
 </mapper>

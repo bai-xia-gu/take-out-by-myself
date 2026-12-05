@@ -2,6 +2,44 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.baixiagu.takeout.refund.mapper.RefundMapper">
 
-    <!-- TODO 对应表：refund 表 -->
+    <select id="selectBriefByOrderId" resultType="com.baixiagu.takeout.order.vo.RefundBriefVO">
+        select  id          AS refundId,
+                amount      AS amount,
+                status      AS status,
+                reason      AS reason,
+                created_at  AS createdAt,
+                handled_at  AS handledAt
+        from refund
+        where order_id = #{orderId}
+        order by id
+    </select>
+
+   <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO refund (order_id, user_id, shop_id, amount, reason, status, handled_at)
+        VALUES (#{orderId}, #{userId}, #{shopId}, #{amount}, #{reason}, #{status}, #{handledAt})
+    </insert>
+
+    <select id="selectAdminPage" resultType="com.baixiagu.takeout.merchant.vo.AdminRefundVO">
+        select  r.id             AS refundId,
+                o.order_no       AS orderId,
+                u.nickname       AS userNickname,
+                o.receiver_phone AS receiverPhone,
+                r.amount         AS amount,
+                r.reason         AS reason,
+                r.status         AS status,
+                r.created_at     AS createdAt,
+                r.handled_at     AS handledAt
+        from refund r
+        join orders o on o.id = r.order_id
+        left join user u on u.id = o.user_id
+        where r.shop_id = #{shopId}
+        <if test="status != null">
+            and r.status = #{status}
+        </if>
+        order by r.id desc
+    </select>
+
+
+
 
 </mapper>

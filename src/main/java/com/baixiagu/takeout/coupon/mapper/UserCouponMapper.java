@@ -1,6 +1,7 @@
 package com.baixiagu.takeout.coupon.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * user_coupon 表
@@ -8,5 +9,6 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface UserCouponMapper {
 
-    // TODO 方法名与 resources/mapper/UserCouponMapper.xml 的 id 一一对应
-}
+    int restore(@Param("id") Long id);
+
+ }

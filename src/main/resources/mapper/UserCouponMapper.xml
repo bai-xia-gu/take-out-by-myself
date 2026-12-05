@@ -4,4 +4,12 @@
 
     <!-- TODO 对应表：user_coupon 表 -->
 
+    <update id="restore">
+        update user_coupon
+        set status = 'UNUSED',
+            used_order_id = NULL
+        where id = #{id}
+        and status = 'USED'
+        and expire_at > now()
+    </update>
 </mapper>
