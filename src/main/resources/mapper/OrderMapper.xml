@@ -2,7 +2,6 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.baixiagu.takeout.order.mapper.OrderMapper">
 
-
     <select id="selectAdminPage" resultType="com.baixiagu.takeout.merchant.vo.AdminOrderVO">
         select  o.order_no        AS orderId,
                 o.status          AS status,
@@ -65,5 +64,20 @@
         and shop_id = #{shopId}
         and status = 'PENDING_ACCEPT'
     </update>
+
+    <select id="selectById" resultType="com.baixiagu.takeout.order.entity.Order">
+        select *
+        from orders
+        where id = #{orderId}
+    </select>
+
+    <update id="addRefundedAmount">
+        update orders
+        set refunded_amount = refunded_amount + #{amount}
+        where id = #{orderId}
+    </update>
+
+
+
 
 </mapper>

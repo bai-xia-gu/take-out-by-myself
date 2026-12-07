@@ -2,6 +2,45 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.baixiagu.takeout.review.mapper.ReviewMapper">
 
-    <!-- TODO 对应表：review 表 -->
 
+    <select id="selectAdminPage" resultType="com.baixiagu.takeout.merchant.vo.AdminReviewVO">
+        select  r.id            AS reviewId,
+                o.order_no      AS orderNo,
+                u.nickname      AS userNickname,
+                r.rating        AS rating,
+                r.content       AS content,
+                r.images        AS images,
+                r.reply_content AS replyContent,
+                r.reply_time    AS replyTime,
+                r.created_at    AS createdAt
+        from review r
+        join orders o on r.order_id = o.id
+        left join user u on u.id = r.user_id
+        where r.shop_id = #{shopId}
+        <if test="filter == 'UNREPLIED'">
+            and r.reply_content is null
+        </if>
+        <if test="filter == 'REPLIED'">
+            and r.reply_content is not null
+        </if>
+        <if test="rating != null">
+            and r.rating = #{rating}
+        </if>
+        order by r.id desc
+    </select>
+
+    <select id="selectById" resultType="com.baixiagu.takeout.review.entity.Review">
+        select *
+        from review
+        where id = #{reviewId}
+    </select>
+
+    <update id="reply">
+        update review
+        set reply_content = #{content},
+            reply_time = now()
+        where id = #{reviewId}
+        and shop_id = #{shopId}
+        and reply_content is null
+    </update>
 </mapper>

@@ -16,7 +16,7 @@ public class AdminRefundVO {
 
     private String refundId;
     /** 对外订单号 */
-    private String orderId;
+    private String orderNo;
     private String userNickname;
     private String receiverPhone;
     private int amount;

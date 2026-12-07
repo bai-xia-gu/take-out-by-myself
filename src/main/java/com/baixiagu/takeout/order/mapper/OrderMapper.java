@@ -27,4 +27,9 @@ public interface OrderMapper {
     int cancelByReject(@Param("orderId") Long orderId,
                        @Param("shopId") Long shopId,
                        @Param("reason") String reason);
+
+    Order selectById(@Param("orderId") Long orderId);
+
+    void addRefundedAmount(@Param("orderId") Long orderId,
+                           @Param("amount") Integer amount);
 }

@@ -1,6 +1,11 @@
 package com.baixiagu.takeout.review.mapper;
 
+import com.baixiagu.takeout.merchant.vo.AdminReviewVO;
+import com.baixiagu.takeout.review.entity.Review;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * review 表
@@ -8,5 +13,13 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ReviewMapper {
 
-    // TODO 方法名与 resources/mapper/ReviewMapper.xml 的 id 一一对应
+    List<AdminReviewVO> selectAdminPage(@Param("shopId") Long shopId,
+                                        @Param("filter") String filter,
+                                        @Param("rating") Integer rating);
+
+    Review selectById(@Param("reviewId") Long reviewId);
+
+    int reply(@Param("reviewId") Long reviewId,
+              @Param("shopId") Long shopId,
+              @Param("content") String content);
 }

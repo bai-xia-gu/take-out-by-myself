@@ -21,7 +21,7 @@
 
     <select id="selectAdminPage" resultType="com.baixiagu.takeout.merchant.vo.AdminRefundVO">
         select  r.id             AS refundId,
-                o.order_no       AS orderId,
+                o.order_no       AS orderNo,
                 u.nickname       AS userNickname,
                 o.receiver_phone AS receiverPhone,
                 r.amount         AS amount,
@@ -39,7 +39,30 @@
         order by r.id desc
     </select>
 
+    <select id="selectById" resultType="com.baixiagu.takeout.refund.entity.Refund">
+        select *
+        from refund
+        where id = #{refundId}
+    </select>
 
+    <update id="approve">
+        UPDATE refund
+        SET status     = 'REFUNDED',
+        handled_at = NOW()
+        WHERE id = #{refundId}
+        AND shop_id = #{shopId}
+        AND status = 'PENDING_REVIEW'
+    </update>
+
+    <update id="reject">
+        update refund
+        set status        = 'REJECTED',
+            reject_reason = #{rejectReason},
+            handled_at    = NOW()
+        where id = #{refundId}
+        and shop_id = #{shopId}
+        and status = 'PENDING_REVIEW'
+    </update>
 
 
 </mapper>

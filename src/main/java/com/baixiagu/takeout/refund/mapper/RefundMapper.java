@@ -3,6 +3,8 @@ package com.baixiagu.takeout.refund.mapper;
 import com.baixiagu.takeout.merchant.vo.AdminRefundVO;
 import com.baixiagu.takeout.order.vo.RefundBriefVO;
 import com.baixiagu.takeout.refund.entity.Refund;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -36,4 +38,31 @@ public interface RefundMapper {
      */
     List<AdminRefundVO> selectAdminPage(@Param("shopId") Long shopId,
                                         @Param("status") String status);
+
+    /**
+     * 根据退款记录ID查询退款记录
+     * @param refundId 退款记录ID
+     * @return 退款记录
+     */
+    Refund selectById(@Param("refundId") Long refundId);
+
+    /**
+     * 审批退款记录
+     * @param refundId 退款记录ID
+     * @param shopId 店铺ID
+     * @return 影响的行数
+     */
+    int approve(@Param("refundId") Long refundId,
+                @Param("shopId") Long shopId);
+
+    /**
+     * 拒绝退款记录
+     * @param refundId 退款记录ID
+     * @param shopId 店铺ID
+     * @param rejectReason 拒绝原因
+     * @return 影响的行数
+     */
+    int reject(@Param("refundId") Long refundId,
+               @Param("shopId") Long shopId,
+               @Param("rejectReason") String rejectReason);
 }
