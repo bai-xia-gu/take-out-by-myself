@@ -4,22 +4,100 @@
 
     <!-- 根据ID查询店铺详情 -->
     <select id="selectAdminShop" resultType="com.baixiagu.takeout.shop.vo.ShopVO">
-    SELECT  s.id           AS shopId,
-            s.name         AS name,
-            s.cover_url    AS coverUrl,
-            s.logo_url     AS logoUrl,
-            s.rating       AS rating,
-            s.month_sales  AS monthSales,
-            s.min_order_amount AS minOrderAmount,
-            s.delivery_fee AS deliveryFee,
-            s.estimated_minutes AS estimatedMinutes,
-            s.business_status  AS businessStatus,
-            s.next_open_time   AS nextOpenTime,
-            s.category_id      AS categoryId,
-            c.name             AS categoryName,
-            s.notice           AS notice
-    from shop s
-    left join category c on c.id = s.category_id
-    where s.id = #{shopId} and s.deleted = 0  <!-- 未删除 -->
+        select  s.id           AS shopId,
+                s.name         AS name,
+                s.cover_url    AS coverUrl,
+                s.logo_url     AS logoUrl,
+                s.rating       AS rating,
+                s.month_sales  AS monthSales,
+                s.min_order_amount AS minOrderAmount,
+                s.delivery_fee AS deliveryFee,
+                s.estimated_minutes AS estimatedMinutes,
+                s.business_status  AS businessStatus,
+                s.next_open_time   AS nextOpenTime,
+                s.category_id      AS categoryId,
+                c.name             AS categoryName,
+                s.notice           AS notice
+        from shop s
+        left join category c on c.id = s.category_id
+        where s.id = #{shopId} and s.deleted = 0  <!-- 未删除 -->
+    </select>
+
+    <select id="selectPage" resultType="com.baixiagu.takeout.shop.vo.ShopVO">
+        select  s.id                as shopId,
+                s.name              as name,
+                s.cover_url         as coverUrl,
+                s.logo_url          as logoUrl,
+                s.rating            as rating,
+                s.month_sales       as monthSales,
+                s.min_order_amount  as minOrderAmount,
+                s.delivery_fee      as deliveryFee,
+                s.estimated_minutes as estimatedMinutes,
+                s.business_status   as businessStatus,
+                s.next_open_time    as nextOpenTime,
+                s.category_id       as categoryId,
+                c.name              as categoryName,
+                s.notice            as notice,
+                0.5 * s.rating / 5
+                + 0.5 * s.month_sales / nullif((select max(month_sales) from shop where deleted = 0), 0)
+                as score <!-- 计算店铺评分 -->
+        from shop s
+        left join category c on c.id = s.category_id
+        where s.deleted = 0
+        <if test="keyword != null">
+            and s.name like concat('%', #{keyword}, '%')
+        </if>
+        <if test="categoryId != null">
+            and s.category_id = #{categoryId}
+        </if>
+        <choose>
+            <when test="sort == 'RATING'">
+                order by s.rating desc,s.month_sales desc,s.id
+            </when>
+            <when test="sort == 'SALES'">
+                order by s.month_sales desc,s.rating desc,s.id
+            </when>
+            <otherwise>
+                order by score desc,s.id
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectById" resultType="com.baixiagu.takeout.shop.vo.ShopVO">
+        select  s.id                as shopId,
+                s.name              as name,
+                s.cover_url         as coverUrl,
+                s.logo_url          as logoUrl,
+                s.rating            as rating,
+                s.month_sales       as monthSales,
+                s.min_order_amount  as minOrderAmount,
+                s.delivery_fee      as deliveryFee,
+                s.estimated_minutes as estimatedMinutes,
+                s.business_status   as businessStatus,
+                s.next_open_time    as nextOpenTime,
+                s.category_id       as categoryId,
+                c.name              as categoryName,
+                s.notice            as notice
+        from shop s
+        left join category c on c.id = s.category_id
+        where s.id = #{shopId} and s.deleted = 0
+    </select>
+
+    <select id="selectCouponCount" resultType="java.lang.Integer">
+        select count(*)
+        from coupon
+        where shop_id = #{shopId}
+        and status = 'ACTIVE'
+        and claimed_count &lt; total_count
+    </select>
+
+    <select id="selectMenuCategories" resultType="com.baixiagu.takeout.product.vo.MenuCategoryVO">
+        select  id   as categoryId,
+                name as name,
+                sort as sort
+        from shop_category
+        where shop_id = #{shopId}
+        and deleted = 0
+        order by sort,id
     </select>
 </mapper>

@@ -92,6 +92,63 @@
         and shop_id = #{shopId}
     </delete>
 
+    <select id="selectMenuByShopId" resultType="com.baixiagu.takeout.product.vo.ProductVO">
+        select  id        as productId,
+                category_id as categoryId,
+                name      as name,
+                image_url as imageUrl,
+                description as description,
+                price     as price,
+                price_from as priceFrom,
+                month_sales as monthSales,
+                status    as status,
+                sold_out  as soldOut
+        from product
+        where shop_id = #{shopId}
+        and deleted = 0
+        and status = 'ON_SALE'
+        order by sort,id
+    </select>
+    <select id="selectDetailById" resultType="com.baixiagu.takeout.product.vo.ProductVO">
+        select  p.id          as productId,
+                p.category_id as categoryId,
+                p.name        as name,
+                p.image_url   as imageUrl,
+                p.description as description,
+                p.price       as price,
+                p.price_from  as priceFrom,
+                p.month_sales as monthSales,
+                p.status      as status,
+                p.sold_out    as soldOut,
+                s.name        as shopName
+        from product p
+        join shop s on s.id = p.shop_id
+        where p.id = #{productId}
+        and p.deleted = 0
+        and s.deleted = 0
+    </select>
+
+    <select id="search" resultType="com.baixiagu.takeout.product.vo.ProductSearchVO">
+        select  p.id          as productId,
+                p.name        as name,
+                p.image_url   as imageUrl,
+                p.description as description,
+                p.price       as price,
+                p.price_from  as priceFrom,
+                p.month_sales as monthSales,
+                p.status      as status,
+                p.sold_out    as soldOut,
+                s.id          as shopId,
+                s.name        as shopName,
+                s.business_status as shopBusinessStatus
+        from product p
+        join shop s on s.id = p.shop_id
+        where p.deleted = 0
+        and s.deleted = 0
+        and p.status = 'ON_SALE'
+        and (p.name like concat('%', #{keyword}, '%') or p.description like concat('%', #{keyword}, '%'))
+        order by p.month_sales desc, p.id
+    </select>
 
 
 </mapper>

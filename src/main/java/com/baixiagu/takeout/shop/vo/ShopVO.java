@@ -24,4 +24,7 @@ public class ShopVO {
     private String categoryId;
     private String categoryName;
     private String notice;
+
+    /** 可领券数量，仅详情接口填 */
+    private Integer couponCount;
 }

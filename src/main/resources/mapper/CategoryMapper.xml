@@ -4,4 +4,12 @@
 
     <!-- TODO 对应表：category 表 -->
 
+    <select id="selectAll" resultType="com.baixiagu.takeout.shop.vo.CategoryVO">
+        select  id      as categoryId,
+                name    as name,
+                icon_url as iconUrl,
+                sort    as sort
+        from category
+        order by sort,id
+    </select>
 </mapper>

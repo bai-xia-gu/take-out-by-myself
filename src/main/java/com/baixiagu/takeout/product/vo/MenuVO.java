@@ -1,12 +1,21 @@
 package com.baixiagu.takeout.product.vo;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 /**
  * 店铺菜单：分类 + 商品
  */
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class MenuVO {
 
-    // TODO 按表结构补字段
+    private String shopId;
+    private List<MenuCategoryVO> categories;
 }

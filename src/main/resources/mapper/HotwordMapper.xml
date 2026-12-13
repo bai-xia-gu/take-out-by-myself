@@ -4,4 +4,10 @@
 
     <!-- TODO 对应表：search_hotword 表 -->
 
+    <select id="selectWords" resultType="java.lang.String">
+        select word
+        from search_hotword
+        where enabled = 1
+        order by sort,id
+    </select>
 </mapper>
