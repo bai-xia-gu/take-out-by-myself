@@ -2,6 +2,60 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.baixiagu.takeout.cart.mapper.CartMapper">
 
-    <!-- TODO 对应表：cart_item 表 -->
+    <select id="selectRowsByUser" resultType="com.baixiagu.takeout.cart.dto.CartItemRow">
+        select  ci.id           as cartItemId,
+                ci.shop_id      as shopId,
+                s.name          as shopName,
+                s.min_order_amount as minOrderAmount,
+                s.business_status  as businessStatus,
+                ci.product_id   as productId,
+                p.name          as name,
+                p.image_url     as imageUrl,
+                ci.unit_price   as unitPrice,
+                ci.quantity     as quantity,
+                ci.spec_snapshot as specSnapshot,
+                p.status        as productStatus,
+                p.sold_out      as soldOut,
+                p.deleted       as productDeleted
+        from cart_item ci
+        join shop s on ci.shop_id = s.id
+        join product p on ci.product_id = p.id
+        where ci.user_id = #{userId}
+        order by ci.id
+    </select>
+
+    <select id="selectShopIdByUser" resultType="java.lang.Long">
+        select shop_id
+        from cart_item
+        where user_id = #{userId}
+        limit 1
+    </select>
+
+    <insert id="upsert">
+        insert into cart_item (user_id, shop_id, product_id, spec_key, spec_snapshot, unit_price, quantity)
+        values (#{userId}, #{shopId}, #{productId}, #{specKey}, #{specSnapshot}, #{unitPrice}, #{quantity})
+        on duplicate key update
+        quantity      = quantity + values(quantity),
+        unit_price    = values(unit_price),
+        spec_snapshot = values(spec_snapshot)
+    </insert>
+
+    <delete id="deleteRow">
+        delete from cart_item
+        where id = #{cartItemId}
+        and user_id = #{userId}
+    </delete>
+    <delete id="deleteByUser">
+        delete from cart_item
+        where user_id = #{userId}
+    </delete>
+
+    <update id="updateQuantity">
+        update cart_item
+        set quantity = #{quantity}
+        where id = #{cartItemId}
+        and user_id = #{userId}
+    </update>
+
 
 </mapper>

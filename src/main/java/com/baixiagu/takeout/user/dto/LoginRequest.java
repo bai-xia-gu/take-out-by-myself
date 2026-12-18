@@ -1,5 +1,6 @@
 package com.baixiagu.takeout.user.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
@@ -8,5 +9,6 @@ import lombok.Data;
 @Data
 public class LoginRequest {
 
-    // TODO 按表结构补字段
+    @NotBlank(message = "code 不能为空")
+    private String code;
 }

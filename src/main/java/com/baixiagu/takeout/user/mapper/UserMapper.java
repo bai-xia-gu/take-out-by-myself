@@ -1,12 +1,15 @@
 package com.baixiagu.takeout.user.mapper;
 
+import com.baixiagu.takeout.user.entity.User;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * user 表
  */
 @Mapper
 public interface UserMapper {
+    User selectByOpenid(@Param("openid") String openid);
 
-    // TODO 方法名与 resources/mapper/UserMapper.xml 的 id 一一对应
+    int insert(User user);
 }

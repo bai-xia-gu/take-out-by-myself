@@ -8,5 +8,12 @@ import lombok.Data;
 @Data
 public class CartItem {
 
-    // TODO 按表结构补字段
+    private Long id;
+    private Long userId;
+    private Long shopId;
+    private Long productId;
+    private String specKey;
+    private String specSnapshot;
+    private Integer unitPrice;
+    private Integer quantity;
 }

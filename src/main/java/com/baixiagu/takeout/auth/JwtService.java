@@ -64,4 +64,16 @@ public class JwtService {
             throw new BizException(ErrorCode.UNAUTHORIZED);
         }
     }
+
+    public String issueUser(Long userId){
+        Date now = new Date();
+        Date exp = new Date(now.getTime()+properties.getExpireMillis()*1000);
+        return Jwts.builder()
+                .subject(String.valueOf(userId)) // 用户ID
+                .claim(CLAIM_ROLE, "USER") // 角色
+                .issuedAt(now) // 签发时间
+                .expiration(exp) // 过期时间
+                .signWith(key)
+                .compact();
+    }
 }

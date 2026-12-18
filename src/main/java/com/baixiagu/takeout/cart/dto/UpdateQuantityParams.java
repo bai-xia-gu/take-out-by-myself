@@ -1,5 +1,7 @@
 package com.baixiagu.takeout.cart.dto;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
@@ -8,5 +10,7 @@ import lombok.Data;
 @Data
 public class UpdateQuantityParams {
 
-    // TODO 按表结构补字段
+    @NotNull(message = "quantity 不能为空")
+    @Min(value = 0, message = "quantity 不能为负")
+    private Integer quantity;
 }
