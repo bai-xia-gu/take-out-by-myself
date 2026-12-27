@@ -56,6 +56,12 @@
         where id = #{cartItemId}
         and user_id = #{userId}
     </update>
+    <update id="updateUnitPrice">
+        update cart_item
+        set unit_price = #{unitPrice}
+        where id = #{cartItemId}
+        and user_id = #{userId}
+    </update>
 
 
 </mapper>

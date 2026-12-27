@@ -8,5 +8,14 @@ import lombok.Data;
 @Data
 public class OrderItem {
 
-    // TODO 按表结构补字段
+    private Long id;
+    private Long orderId;
+    private Long productId;
+    private String name;
+    private String imageUrl;
+    private String specText;
+    private String specSnapshot;
+    private int unitPrice;
+    private int quantity;
+    private int subtotal;
 }

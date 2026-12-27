@@ -8,5 +8,6 @@ import lombok.Data;
 @Data
 public class CancelOrderParams {
 
-    // TODO 按表结构补字段
+    /** 不传默认「用户主动取消」 */
+    private String reason;
 }

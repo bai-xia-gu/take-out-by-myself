@@ -26,4 +26,8 @@ public interface CartMapper {
                        @Param("quantity") int quantity);
 
     void deleteByUser(@Param("userId") Long userId);
+
+    void updateUnitPrice(@Param("cartItemId") Long cartItemId,
+                         @Param("userId") Long userId,
+                         @Param("unitPrice") int unitPrice);
 }

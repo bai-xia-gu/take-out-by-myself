@@ -22,4 +22,6 @@ public interface ReviewMapper {
     int reply(@Param("reviewId") Long reviewId,
               @Param("shopId") Long shopId,
               @Param("content") String content);
+
+    int countByOrderId(@Param("orderId") Long orderId);
 }

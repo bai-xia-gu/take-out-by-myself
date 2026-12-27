@@ -1,6 +1,7 @@
 package com.baixiagu.takeout.order.mapper;
 
 import com.baixiagu.takeout.merchant.vo.AdminOrderVO;
+import com.baixiagu.takeout.order.dto.OrderRow;
 import com.baixiagu.takeout.order.entity.Order;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -32,4 +33,22 @@ public interface OrderMapper {
 
     void addRefundedAmount(@Param("orderId") Long orderId,
                            @Param("amount") Integer amount);
+
+    Order selectByRequestId(@Param("requestId") String requestId);
+
+    int insert(Order order);
+
+    List<OrderRow> selectUserPage(@Param("userId") Long userId,
+                                  @Param("tab") String tab);
+
+    int pay(@Param("orderId") Long orderId,
+            @Param("userId") Long userId);
+
+    int cancelUnpaid(@Param("orderId") Long orderId,
+                     @Param("userId") Long userId,
+                     @Param("reason") String reason);
+
+    int cancelPaid(@Param("orderId") Long orderId,
+                   @Param("userId") Long userId,
+                   @Param("reason") String reason);
 }

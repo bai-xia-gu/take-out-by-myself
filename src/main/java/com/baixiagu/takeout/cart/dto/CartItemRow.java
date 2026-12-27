@@ -16,7 +16,7 @@ public class CartItemRow {
     private Long productId;
     private String name;
     private String imageUrl;
-    private int unitPrice;
+    private int unitPrice; // 单价
     private int quantity;
     private String specSnapshot;
     private String productStatus;

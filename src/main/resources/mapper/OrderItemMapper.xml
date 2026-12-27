@@ -2,7 +2,6 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.baixiagu.takeout.order.mapper.OrderItemMapper">
 
-    <!-- TODO 对应表：order_item 表 -->
 
     <select id="selectByOrderId" resultType="com.baixiagu.takeout.order.vo.OrderItemVO">
         select  product_id  AS productId,
@@ -16,4 +15,27 @@
         where order_id = #{orderId}
         order by id
     </select>
+
+    <insert id="insert">
+        insert into order_item
+        (order_id, product_id, name, image_url, spec_text,
+        spec_snapshot, unit_price, quantity, subtotal)
+        values
+        (#{orderId}, #{productId}, #{name}, #{imageUrl}, #{specText},
+        #{specSnapshot}, #{unitPrice}, #{quantity}, #{subtotal})
+    </insert>
+
+    <select id="selectBriefByOrderIds" resultType="com.baixiagu.takeout.order.dto.OrderItemBriefRow">
+        select  order_id  as orderPk,
+                name      as name,
+                image_url as imageUrl,
+                quantity  as quantity
+        from order_item
+        where order_id in
+        <foreach collection="orderIds" item="id"  open="(" separator="," close=")">
+                #{id}
+        </foreach>
+        order by order_id, id
+    </select>
+
 </mapper>

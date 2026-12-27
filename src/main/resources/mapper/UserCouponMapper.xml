@@ -12,4 +12,48 @@
         and status = 'USED'
         and expire_at > now()
     </update>
+
+    <select id="selectByUserAndShop" resultType="com.baixiagu.takeout.coupon.dto.UserCouponRow">
+        select  uc.id        as userCouponId,
+                uc.coupon_id as couponId,
+                uc.shop_id   as shopId,
+                c.name       as name,
+                c.amount     as amount,
+                c.threshold  as threshold,
+                uc.status    as status,
+                uc.expire_at as expireAt
+        from user_coupon uc
+        join coupon c on uc.coupon_id = c.id
+        where uc.user_id = #{userId}
+        and uc.shop_id = #{shopId}
+        and uc.status = 'UNUSED'
+        order by uc.id desc
+    </select>
+    <select id="selectUsableById" resultType="com.baixiagu.takeout.coupon.dto.UserCouponRow">
+        select  uc.id        as userCouponId,
+                uc.coupon_id as couponId,
+                uc.shop_id   as shopId,
+                c.name       as name,
+                c.amount     as amount,
+                c.threshold  as threshold,
+                uc.status    as status,
+                uc.expire_at as expireAt
+        from user_coupon uc
+        join coupon c on c.id = uc.coupon_id
+        where uc.id = #{id}
+        and uc.user_id = #{userId}
+        and uc.shop_id = #{shopId}
+        and uc.status = 'UNUSED'
+    </select>
+
+    <update id="markUsed">
+        update user_coupon
+        set status = 'USED',
+        used_order_id = #{orderId}
+        where id = #{userCouponId}
+        and user_id = #{userId}
+        and status = 'UNUSED'
+        and expire_at > now()
+
+    </update>
 </mapper>

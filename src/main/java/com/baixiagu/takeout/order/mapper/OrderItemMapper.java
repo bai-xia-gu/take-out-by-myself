@@ -1,9 +1,12 @@
 package com.baixiagu.takeout.order.mapper;
 
+import com.baixiagu.takeout.order.dto.OrderItemBriefRow;
+import com.baixiagu.takeout.order.entity.OrderItem;
 import com.baixiagu.takeout.order.vo.OrderItemVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -19,4 +22,7 @@ public interface OrderItemMapper {
      */
     List<OrderItemVO> selectByOrderId(@Param("orderId") Long orderId);
 
-   }
+    int insert(OrderItem item);
+
+    List<OrderItemBriefRow> selectBriefByOrderIds(@Param("orderIds") List<Long> orderIds);
+}

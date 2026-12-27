@@ -77,6 +77,87 @@
         where id = #{orderId}
     </update>
 
+    <select id="selectByRequestId" resultType="com.baixiagu.takeout.order.entity.Order">
+        select *
+        from orders
+        where request_id = #{requestId}
+        limit 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into orders
+        (order_no, user_id, shop_id, status, items_total, delivery_fee,
+        user_coupon_id, coupon_name, discount_amount, payable_amount,
+        receiver_name, receiver_phone, receiver_detail, remark,
+        request_id, expires_at)
+        values
+        (#{orderNo}, #{userId}, #{shopId}, #{status}, #{itemsTotal}, #{deliveryFee},
+        #{userCouponId}, #{couponName}, #{discountAmount}, #{payableAmount},
+        #{receiverName}, #{receiverPhone}, #{receiverDetail}, #{remark},
+        #{requestId}, #{expiresAt})
+    </insert>
+
+    <select id="selectUserPage" resultType="com.baixiagu.takeout.order.dto.OrderRow">
+        select  o.id             as orderPk,
+                o.order_no       as orderId,
+                o.shop_id        as shopId,
+                s.name           as shopName,
+                o.status         as status,
+                o.payable_amount as payableAmount,
+                o.refunded_amount as refundedAmount,
+                o.created_at     as createdAt,
+                r.id             as refundId,
+                r.status         as refundStatus,
+                r.amount         as refundAmount,
+                (select count(*) from review rv where rv.order_id = o.id) as reviewedCount
+        from orders o
+        join shop s on o.shop_id = s.id
+        left join refund r on r.id = (
+            select max(rr.id) from refund rr where rr.order_id = o.id
+        )
+        where o.user_id = #{userId}
+        <choose>
+            <when test="tab=='TO_REVIEW'">
+                and o.status = 'COMPLETED'
+                and not exists (select 1 from review rv where rv.order_id = o.id) -- 未评价订单
+            </when>
+            <when test="tab=='AFTER_SALE'">
+                and exists (select 1 from refund r where r.order_id = o.id)
+            </when>
+        </choose>
+        order by o.id desc
+    </select>
+
+    <update id="pay">
+        update orders
+        set status = 'PENDING_ACCEPT',
+         paid_at = now()
+        where id = #{orderId}
+        and user_id = #{userId}
+        and status = 'PENDING_PAYMENT'
+    </update>
+
+    <update id="cancelUnpaid">
+        update orders
+        set status        = 'CANCELLED',
+            cancel_reason = #{reason},
+            cancelled_at  = now()
+        where id = #{orderId}
+        and user_id = #{userId}
+        and status = 'PENDING_PAYMENT'
+    </update>
+
+    <update id="cancelPaid">
+        update orders
+        set status          = 'CANCELLED',
+            cancel_reason   = #{reason},
+            cancelled_at    = now(),
+            refunded_amount = payable_amount
+        where id = #{orderId}
+            and user_id = #{userId}
+            and status = 'PENDING_ACCEPT'
+    </update>
+
 
 
 

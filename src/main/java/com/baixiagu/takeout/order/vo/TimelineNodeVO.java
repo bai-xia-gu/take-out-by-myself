@@ -18,5 +18,5 @@ public class TimelineNodeVO {
 
     private String status;
     private String statusText;
-    private LocalDateTime createdAt;
+    private LocalDateTime time;
 }

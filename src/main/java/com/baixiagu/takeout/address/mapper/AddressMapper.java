@@ -1,6 +1,8 @@
 package com.baixiagu.takeout.address.mapper;
 
+import com.baixiagu.takeout.address.entity.Address;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * address 表
@@ -8,5 +10,9 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface AddressMapper {
 
-    // TODO 方法名与 resources/mapper/AddressMapper.xml 的 id 一一对应
+
+    Address selectByIdAndUser(@Param("addressId") Long addressId,
+                              @Param("userId") Long userId);
+
+    Address selectDefaultByUser(@Param("userId") Long userId);
 }

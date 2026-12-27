@@ -15,8 +15,10 @@
     </select>
 
    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO refund (order_id, user_id, shop_id, amount, reason, status, handled_at)
-        VALUES (#{orderId}, #{userId}, #{shopId}, #{amount}, #{reason}, #{status}, #{handledAt})
+       insert into refund
+       (order_id, user_id, shop_id, amount, reason, description, images, status, handled_at)
+       values
+       (#{orderId}, #{userId}, #{shopId}, #{amount}, #{reason}, #{description}, #{images}, #{status}, #{handledAt})
     </insert>
 
     <select id="selectAdminPage" resultType="com.baixiagu.takeout.merchant.vo.AdminRefundVO">
@@ -63,6 +65,24 @@
         and shop_id = #{shopId}
         and status = 'PENDING_REVIEW'
     </update>
+
+    <insert id="insertIfNoPending" useGeneratedKeys="true" keyProperty="id">
+        insert into refund (order_id, user_id, shop_id, amount, reason, description, images, status)
+        select #{orderId}, #{userId}, #{shopId}, #{amount}, #{reason}, #{description}, #{images}, 'PENDING_REVIEW'
+        from dual
+        where not exists(
+            select 1 from refund
+            where order_id = #{orderId}
+            and status = 'PENDING_REVIEW'
+        )
+    </insert>
+
+    <select id="selectByOrderId" resultType="com.baixiagu.takeout.refund.entity.Refund">
+        select *
+        from refund
+        where order_id = #{orderId}
+        order by id desc
+    </select>
 
 
 </mapper>

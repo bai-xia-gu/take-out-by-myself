@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -65,4 +66,18 @@ public interface RefundMapper {
     int reject(@Param("refundId") Long refundId,
                @Param("shopId") Long shopId,
                @Param("rejectReason") String rejectReason);
+
+    /**
+     * 插入退款记录，如果订单不存在待审核退款记录
+     * @param refund 退款记录
+     * @return 影响的行数
+     */
+    int insertIfNoPending(Refund refund);
+
+    /**
+     * 根据订单ID查询退款记录
+     * @param orderId 订单ID
+     * @return 退款记录列表
+     */
+    List<Refund> selectByOrderId(@Param("orderId") Long orderId);
 }
